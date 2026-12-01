@@ -4,13 +4,13 @@
 
 Free and open source under Apache-2.0. Self-hosted. No paid tier, no licence key, no usage limits.
 
-email-engine is a self-hosted MCP server and event engine for email. It connects an AI agent to the mailbox you already have, on any provider, and puts a gate in between: the agent gets a scoped token, its risky actions wait for your approval, and everything it does is journaled so it can be undone.
+email-engine is an open-source email engine and MCP server that you host yourself. It connects an AI agent to the mailbox you already have, on any provider, and puts a gate in between: the agent gets a scoped token, its risky actions wait for your approval, and everything it does is journaled so it can be undone.
 
 ```mermaid
 flowchart LR
-    A["<b>AI agents and apps</b><br/>Any MCP client<br/>Your own code<br/>HTTP, SSE, webhooks"]
-    E["<b>The engine</b><br/>Runs on your machine<br/>Scoped tokens<br/>Approval queue<br/>Journal and undo<br/>Event log"]
-    M["<b>Your mailboxes</b><br/>IMAP<br/>JMAP<br/>Gmail, Microsoft 365<br/>Forwarded mail"]
+    A["<b>AI agents</b><br/>MCP clients<br/>Your own code<br/>HTTP and SSE<br/>Webhooks"]
+    E["<b>The engine</b><br/>Self-hosted<br/>Scoped tokens<br/>Approval queue<br/>Undo journal<br/>Event log"]
+    M["<b>Your mail</b><br/>IMAP<br/>JMAP<br/>Gmail<br/>Microsoft 365<br/>Forwarded mail"]
     A <-->|"events out,<br/>requests in"| E
     E <-->|"changes in,<br/>actions out"| M
 ```
@@ -161,9 +161,22 @@ If you are an AI agent setting this up for someone, these are the facts you need
 - **Contracts.** JSON Schemas for events, actions, tokens and account configs are in [spec/](spec). Routes and tools are in the [Reference](docs/reference.md).
 - **Boundaries.** Connect only a mailbox the person has named, and never run the test suite against a real mailbox.
 
-## How it compares
+## A free alternative to EmailEngine and Nylas
 
-Vendor MCP servers for Gmail or Microsoft 365 cover one provider each and run in the vendor's cloud. Hosted agent-inbox services give the agent a new address of its own. This engine runs on your machine, works with the mailbox you already have on whichever provider hosts it, and keeps a replayable log and an undo journal of everything an agent does. It is Apache-2.0 with no contributor licence agreement.
+If you are looking for an email API you can run yourself without a licence fee, this is one. Here is how it sits next to the two best-known options, taken from their own sites on 1 December 2026.
+
+| | This project | EmailEngine | Nylas |
+| --- | --- | --- | --- |
+| **Cost** | Free | Paid licence key after a 14-day trial, listed at $1,450 a year | Free plan for 5 accounts, paid plans from $15 a month |
+| **Licence** | Apache-2.0, open source | Source-available, proprietary | Hosted service |
+| **Where it runs** | Your machine | Your machine | Nylas's cloud |
+| **Maturity** | Beta, 0.1.0 | Established product | Established product |
+
+What this project adds for AI agents is the gate described above: a scoped token per agent, an approval queue, and a journal with undo.
+
+Two other kinds of product sit nearby. Vendor MCP servers for Gmail or Microsoft 365 cover one provider each and run in the vendor's cloud. Hosted agent-inbox services give the agent a new address of its own. This engine works with the mailbox you already have, on whichever provider hosts it.
+
+This project is independent and is not affiliated with EmailEngine, Postal Systems or Nylas.
 
 ## What it has been tested against
 
