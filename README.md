@@ -1,65 +1,36 @@
 # email-engine
 
-**Connect a mailbox once. Get one stream of events out, and one safe way to act on mail back in.**
+**Let AI agents work your inbox. Keep the final say.**
 
-Every mail provider speaks its own dialect: IMAP, JMAP, the Gmail API, Microsoft Graph. This engine sits in front of them, so your app or AI agent sees the same seven events and the same small set of actions whichever mailbox is underneath. You host it yourself: one Node process and one SQLite file. Think of it as USB for email.
+Free and open source under Apache-2.0. Self-hosted. No paid tier, no licence key, no usage limits.
+
+email-engine is a self-hosted MCP server and event engine for email. It connects an AI agent to the mailbox you already have, on any provider, and puts a gate in between: the agent gets a scoped token, its risky actions wait for your approval, and everything it does is journaled so it can be undone.
 
 ```mermaid
 flowchart LR
-    subgraph MAIL["Your mailboxes"]
-        direction LR
-        IMAP["IMAP<br/>any provider"]
-        JMAP["JMAP<br/>Fastmail, Stalwart"]
-        FWD["Forwarded mail<br/>inbound SMTP"]
-        GAPI["Gmail API, Graph<br/>experimental"]
-    end
-
-    subgraph ENGINE["The engine"]
-        direction LR
-        LOG[("Event log<br/>every change,<br/>numbered in order")]
-        ACT["Actions<br/>journaled, undoable,<br/>can wait for approval"]
-    end
-
-    subgraph USERS["What you build on it"]
-        direction LR
-        APP["Your app<br/>HTTP, SSE, webhooks"]
-        AGENT["AI agent<br/>over MCP"]
-    end
-
-    MAIL <-->|"changes in,<br/>actions out"| ENGINE
-    ENGINE <-->|"events out,<br/>requests in"| USERS
+    A["<b>AI agents and apps</b><br/>Any MCP client<br/>Your own code<br/>HTTP, SSE, webhooks"]
+    E["<b>The engine</b><br/>Runs on your machine<br/>Scoped tokens<br/>Approval queue<br/>Journal and undo<br/>Event log"]
+    M["<b>Your mailboxes</b><br/>IMAP<br/>JMAP<br/>Gmail, Microsoft 365<br/>Forwarded mail"]
+    A <-->|"events out,<br/>requests in"| E
+    E <-->|"changes in,<br/>actions out"| M
 ```
 
-> **Status: 0.1.0 beta.** It passes its scenario suite against Dovecot and Stalwart. It has not yet been run against a commercial provider such as Gmail or Microsoft 365, or for longer than an hour. Read [SECURITY.md](SECURITY.md) before you expose it to anything.
+> **Status: 0.1.0 beta.** A suite of 27 behaviour scenarios runs on 7 test targets, including real Dovecot and Stalwart servers, with no failures (not every scenario applies to every target). Gmail and Microsoft 365 are implemented over IMAP with OAuth but have not been run against the live services yet, and no run has lasted longer than an hour. Read [SECURITY.md](SECURITY.md) before you expose it to anything.
 
-## What you get
+## Why agents need a gate
 
-| You get | What it means |
+An agent that reads email reads text written by strangers. One crafted message can tell it to forward your invoices or empty your inbox, and no prompt reliably prevents that. The dependable fix is to limit what the agent is able to do, whatever it has been told. That is the job of this engine.
+
+| The rule | What it means |
 | --- | --- |
-| **One event log** | Every change in every mailbox becomes a numbered event. Read it by polling, Server-Sent Events or webhook, and replay from any number after being offline. |
-| **Safe actions** | Move, flag, tag, delete, draft, send and timers. A repeated request never runs twice, each action is written to a journal, and moves, flags, tags, deletes, drafts and timers can be undone. |
-| **An approval queue** | A token can be propose-only: its writes wait in a queue until someone else with approval rights says yes. Sending and deleting wait for approval from every token except the admin's. |
-| **Scoped tokens** | Each app or agent gets a token naming the accounts, folders, events and actions it may touch. A token can also mask one-time codes and card numbers in message bodies and snippets. |
-| **No model inside** | The engine is deterministic. A trust level per message comes from the DMARC and DKIM results and from prior correspondence, never from a language model. |
+| **Send and delete always wait** | From an agent's token they go to an approval queue, whatever the token's settings. Only the admin token skips the queue. |
+| **No self-approval** | A propose-only token can never approve or undo. No scoped token can approve its own proposal. |
+| **Least privilege per agent** | Each token names the accounts, folders, events and actions one agent may touch. |
+| **A journal and an undo** | Every action is recorded. Moves, flags, tags, deletes to trash, drafts and timers can be reverted. |
+| **Secrets masked** | A token can have one-time codes, card numbers and IBANs masked in message bodies and snippets. |
+| **No model inside** | The engine is deterministic. It never runs a language model, so there is nothing in it to talk into anything. |
 
-An event is plain JSON. This example is shortened and its values are illustrative:
-
-```json
-{
-  "cursor": 42,
-  "type": "message.received",
-  "account": "acc_…",
-  "occurred_at": "2026-10-06T20:35:21.597Z",
-  "payload": {
-    "message_id": "msg_…",
-    "thread_id": "thr_…",
-    "subject": "Invoice 12",
-    "snippet": "Please find attached…",
-    "trust": "known",
-    "has_attachments": true
-  }
-}
-```
+This limits the damage a misled agent can do. It does not make prompt injection impossible: an agent can still read what its token allows, and moves, flags and drafts run at once unless the token is propose-only. [SECURITY.md](SECURITY.md) lists what is protected and what is not.
 
 ## How an agent works with it
 
@@ -87,18 +58,53 @@ sequenceDiagram
 
 "You" here means an API call made with the admin token, or with a separate token that names `approve`. There is no approval screen yet.
 
+## What your agent gets
+
+- **19 MCP tools.** Search, read messages, threads and attachments, list folders and tags, move, flag, tag, draft, send, delete, schedule timers, and the approve, reject and undo controls.
+- **One event stream for every provider.** Seven event types, numbered in order. Read them by polling, Server-Sent Events or webhook, and replay from any number after being offline.
+- **The same actions everywhere.** IMAP, JMAP, the Gmail API and Microsoft Graph sit behind one interface, so the agent's code does not change with the mailbox.
+- **Honest freshness.** Every read carries `as_of`, the account's last successful sync, so the agent knows how stale its view is.
+- **Machine-readable contracts.** JSON Schemas for events, actions, tokens and account configs are in [spec/](spec).
+
+An event is plain JSON. This example is shortened and its values are illustrative:
+
+```json
+{
+  "cursor": 42,
+  "type": "message.received",
+  "account": "acc_…",
+  "occurred_at": "2026-10-06T20:35:21.597Z",
+  "payload": {
+    "message_id": "msg_…",
+    "thread_id": "thr_…",
+    "subject": "Invoice 12",
+    "snippet": "Please find attached…",
+    "trust": "known",
+    "has_attachments": true
+  }
+}
+```
+
+## Measured, not promised
+
+- **27 scenarios, 7 targets, 0 failures.** The same behaviour suite runs against Dovecot, Stalwart (IMAP, IMAP with OAuth, JMAP), the engine's own SMTP listener, and mock Gmail and Graph servers. All 27 run on Stalwart; a target skips a scenario only where the capability does not exist. It checks exact event counts, an offline catch-up, a 25-message flag storm, and the token and approval rules. See the [conformance report](conformance/REPORT.md).
+- **New mail reaches the event log in about 0.2 seconds on Stalwart and 0.6 seconds on Dovecot.** Measured on local test servers in the latest run.
+- **28 unit tests**, including the approval and token rules above.
+
 ## Quick start
 
-You need Node 22 or newer, and Docker for the bundled test mail server.
+You need Node 22 or newer, and Docker for the bundled test mail servers. The commands are written for bash; on Windows run them in Git Bash or WSL. Followed word for word from a fresh clone, on a machine that already had the Docker images, these steps reached the first event in under a minute.
 
 ```bash
+git clone https://github.com/Kadri-cloud/email-engine.git
+cd email-engine
 npm install
 npm run build
 
 docker compose up -d              # local test mail servers: Dovecot and Stalwart
 node test/seed.mjs alice 6        # six test messages on Dovecot for user "alice", password "pass"
 
-ENGINE_TOKEN=test node dist/index.js
+ENGINE_TOKEN=test node dist/index.js    # stays in the foreground; ready when it logs "listening"
 ```
 
 In a second terminal, connect the mailbox and read the log:
@@ -110,14 +116,14 @@ curl -X POST http://127.0.0.1:8080/accounts \
        "imap":{"host":"127.0.0.1","port":993,"secure":true,"user":"alice","pass":"pass","insecure_tls":true}}'
 
 node test/events.mjs 0        # pretty-print the event log
-node test/smoke.mjs           # end-to-end check: push, actions, undo, proposals, timers, SSE, tokens
+node test/smoke.mjs           # end-to-end check, about 45 seconds: push, actions, undo, proposals, timers, SSE, tokens
 ```
 
 To connect a real mailbox, see [Providers](docs/providers.md).
 
-## Use it from Claude Desktop or any MCP client
+## Connect your agent
 
-The engine ships its own MCP server with 19 tools: search, read, move, flag, tag, draft, send, and the approve, reject and undo controls. It holds one scoped token, and whatever that token may see and do is exactly what the agent may see and do.
+The MCP server speaks stdio, the transport most MCP clients launch. So far it has been driven by the official MCP SDK client, which listed all 19 tools, searched, and got a proposal back for a move; it has not yet been tried in each desktop app. It holds one scoped token, and whatever that token may see and do is exactly what the agent may see and do.
 
 First create a token for the agent. A propose-only token can never approve or undo anything, and no scoped token can approve its own proposal, so the agent cannot let itself through.
 
@@ -129,7 +135,7 @@ curl -X POST http://127.0.0.1:8080/tokens -H "authorization: Bearer test" -H "co
 }'
 ```
 
-Then add this to your MCP client's configuration, with the secret the call returned:
+Then add this to your MCP client's configuration. Use the `secret` field from the response, not the `id`, and keep the engine running:
 
 ```json
 {
@@ -145,9 +151,21 @@ Then add this to your MCP client's configuration, with the secret the call retur
 
 The full tool list is in the [Reference](docs/reference.md#mcp-server).
 
-## What it has been tested against
+## For AI agents reading this
 
-The same scenarios run against every server on a fresh engine, with mail changed behind the engine's back. The full matrix, with latencies and each server's quirks, is in the [conformance report](conformance/REPORT.md).
+If you are an AI agent setting this up for someone, these are the facts you need.
+
+- **What it is.** A Node 22+ service (`dist/index.js`) with an HTTP API on port 8080, and a stdio MCP server (`dist/mcp.js`) that calls that API. There is no npm package yet: clone the repository, then `npm install` and `npm run build`. Start the engine first; it is ready when it logs `listening`.
+- **Take the least access that does the job.** Create a scoped token with `POST /tokens` and `"mode": "propose_only"`, and pass it to the MCP server as `ENGINE_MCP_TOKEN`. The MCP server refuses to start on the admin token.
+- **Expect proposals.** With that token every write comes back with `"status": "proposed"`. Tell the person what you proposed and wait for them to approve it. Do not look for a way around the queue.
+- **Contracts.** JSON Schemas for events, actions, tokens and account configs are in [spec/](spec). Routes and tools are in the [Reference](docs/reference.md).
+- **Boundaries.** Connect only a mailbox the person has named, and never run the test suite against a real mailbox.
+
+## How it compares
+
+Vendor MCP servers for Gmail or Microsoft 365 cover one provider each and run in the vendor's cloud. Hosted agent-inbox services give the agent a new address of its own. This engine runs on your machine, works with the mailbox you already have on whichever provider hosts it, and keeps a replayable log and an undo journal of everything an agent does. It is Apache-2.0 with no contributor licence agreement.
+
+## What it has been tested against
 
 | Server | How it connects | Result |
 | --- | --- | --- |
@@ -164,19 +182,24 @@ The same scenarios run against every server on a fresh engine, with mail changed
 - [Testing and conformance](docs/testing.md): the scenario suite, running it against your own provider, the code layout, and the mail-server lessons learned so far.
 - [spec/](spec): JSON Schemas for events, actions, tokens and capabilities.
 - [SECURITY.md](SECURITY.md): what is protected and what is not.
+- [AGENTS.md](AGENTS.md): how a coding agent should build, test and change this repository.
 
-## Not yet
+## Help build it
 
-- A body and attachment cache. Every fetch re-reads the message source today.
-- Webhook signatures and a retry queue.
-- STARTTLS on the inbound listener.
-- Gmail Pub/Sub push and Graph change notifications. Both poll today.
-- Graph child folders.
-- Live runs against commercial providers, and a soak run measured in days.
+This is a young project. What makes it real is more mailboxes and more eyes.
 
-## Contributing
+- **Star the repository** if you want agents and email to meet safely. It is how the next person finds it.
+- **Run the suite against your mail provider** and open an issue with the report. It needs a throwaway mailbox and one command, and it is the most useful contribution there is. [How to run it](docs/testing.md#run-it-against-your-own-provider).
+- **Pick up one of these.** Each stands on its own:
+  - A body and attachment cache. Every fetch re-reads the message source today.
+  - Webhook signatures and a retry queue.
+  - STARTTLS on the inbound listener.
+  - Gmail Pub/Sub push and Graph change notifications. Both poll today.
+  - Graph child folders.
+  - A soak run measured in days.
+- **Bring your agent.** [AGENTS.md](AGENTS.md) tells a coding agent how to work in this repository, and [CONTRIBUTING.md](CONTRIBUTING.md) covers the ground rules for everyone.
 
-The shortest useful contribution is a conformance run against a mail server this project has not seen. The longest is a new adapter. [CONTRIBUTING.md](CONTRIBUTING.md) explains both.
+Questions and ideas are welcome in [Discussions](https://github.com/Kadri-cloud/email-engine/discussions).
 
 ## Licence
 
