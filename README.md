@@ -96,10 +96,12 @@ An event is plain JSON. This example is shortened and its values are illustrativ
 You need Node 22 or newer. One command starts the engine, with nothing to clone or build:
 
 ```bash
-ENGINE_TOKEN=choose-a-long-secret npx -y -p email-engine-mcp email-engine
+npx -y -p email-engine-mcp email-engine
 ```
 
-It stays in the foreground and is ready when it logs `listening` on port 8080. Its database goes in `./data` under the folder you start it from. `ENGINE_TOKEN` is the admin token: keep it for yourself and never give it to an agent. Then connect a mailbox ([Providers](docs/providers.md)) and [connect your agent](#connect-your-agent).
+It stays in the foreground and is ready when it logs `listening` on port 8080. Its database goes in `./data` under the folder you start it from. On start it prints a freshly generated admin token; to keep the same one across restarts, set `ENGINE_TOKEN` to a long random string of your own. The admin token is yours alone: never give it to an agent. Then connect a mailbox ([Providers](docs/providers.md)) and [connect your agent](#connect-your-agent).
+
+> **Before you run it on a shared network:** version 0.2.0 listens on every network interface, so other machines on the same network can reach port 8080, and `/health` shows the connected addresses without a login. Run it behind a firewall or on a machine you trust. The next release listens on localhost only by default.
 
 The commands on this page are written for bash; on Windows run them in Git Bash or WSL.
 
