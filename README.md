@@ -15,7 +15,7 @@ flowchart LR
     E <-->|"changes in,<br/>actions out"| M
 ```
 
-> **Status: 0.1.0 beta.** A suite of 27 behaviour scenarios runs on 7 test targets, including real Dovecot and Stalwart servers, with no failures (not every scenario applies to every target). Gmail and Microsoft 365 are implemented over IMAP with OAuth but have not been run against the live services yet, and no run has lasted longer than an hour. Read [SECURITY.md](SECURITY.md) before you expose it to anything.
+> **Status: 0.2.0 beta.** A suite of 27 behaviour scenarios runs on 7 test targets, including real Dovecot and Stalwart servers, with no failures (not every scenario applies to every target). Gmail and Microsoft 365 are implemented over IMAP with OAuth but have not been run against the live services yet, and no run has lasted longer than an hour. Read [SECURITY.md](SECURITY.md) before you expose it to anything.
 
 ## Why agents need a gate
 
@@ -91,9 +91,21 @@ An event is plain JSON. This example is shortened and its values are illustrativ
 - **New mail reaches the event log in about 0.2 seconds on Stalwart and 0.6 seconds on Dovecot.** Measured on local test servers in the latest run.
 - **28 unit tests**, including the approval and token rules above.
 
-## Quick start
+## Install
 
-You need Node 22 or newer, and Docker for the bundled test mail servers. The commands are written for bash; on Windows run them in Git Bash or WSL. Followed word for word from a fresh clone, on a machine that already had the Docker images, these steps reached the first event in under a minute.
+You need Node 22 or newer. One command starts the engine, with nothing to clone or build:
+
+```bash
+ENGINE_TOKEN=choose-a-long-secret npx -y -p email-engine-mcp email-engine
+```
+
+It stays in the foreground and is ready when it logs `listening` on port 8080. Its database goes in `./data` under the folder you start it from. `ENGINE_TOKEN` is the admin token: keep it for yourself and never give it to an agent. Then connect a mailbox ([Providers](docs/providers.md)) and [connect your agent](#connect-your-agent).
+
+The commands on this page are written for bash; on Windows run them in Git Bash or WSL.
+
+## Try it with the bundled test servers
+
+To see it work before pointing it at real mail, clone the repository and use the test mail servers it ships with. This needs Docker. Followed word for word from a fresh clone, on a machine that already had the Docker images, these steps reached the first event in under a minute.
 
 ```bash
 git clone https://github.com/Kadri-cloud/email-engine.git
@@ -141,21 +153,24 @@ Then add this to your MCP client's configuration. Use the `secret` field from th
 {
   "mcpServers": {
     "email-engine": {
-      "command": "node",
-      "args": ["C:/path/to/email-engine/dist/mcp.js"],
+      "command": "npx",
+      "args": ["-y", "email-engine-mcp"],
       "env": { "ENGINE_URL": "http://127.0.0.1:8080", "ENGINE_MCP_TOKEN": "tok_..." }
     }
   }
 }
 ```
 
-The full tool list is in the [Reference](docs/reference.md#mcp-server).
+If your client on Windows cannot start `npx` directly, use `"command": "cmd"` with `"args": ["/c", "npx", "-y", "email-engine-mcp"]`. The first start downloads the package and takes about 10 to 15 seconds; later starts take about 2.
+
+Every tool carries a safety label that MCP clients can act on: eight are marked read-only, and `send_mail`, `delete_message` and `approve_action` are marked destructive. The full tool list is in the [Reference](docs/reference.md#mcp-server).
 
 ## For AI agents reading this
 
 If you are an AI agent setting this up for someone, these are the facts you need.
 
-- **What it is.** A Node 22+ service (`dist/index.js`) with an HTTP API on port 8080, and a stdio MCP server (`dist/mcp.js`) that calls that API. There is no npm package yet: clone the repository, then `npm install` and `npm run build`. Start the engine first; it is ready when it logs `listening`.
+- **What it is.** The npm package `email-engine-mcp` (Node 22+) holds two commands: `email-engine`, a service with an HTTP API on port 8080, and `email-engine-mcp`, a stdio MCP server that calls that API.
+- **Install and run.** Start the engine with `ENGINE_TOKEN=<admin secret> npx -y -p email-engine-mcp email-engine`; it is ready when it logs `listening`. The MCP server is `npx -y email-engine-mcp`, with `ENGINE_URL` and `ENGINE_MCP_TOKEN` in its environment.
 - **Take the least access that does the job.** Create a scoped token with `POST /tokens` and `"mode": "propose_only"`, and pass it to the MCP server as `ENGINE_MCP_TOKEN`. The MCP server refuses to start on the admin token.
 - **Expect proposals.** With that token every write comes back with `"status": "proposed"`. Tell the person what you proposed and wait for them to approve it. Do not look for a way around the queue.
 - **Contracts.** JSON Schemas for events, actions, tokens and account configs are in [spec/](spec). Routes and tools are in the [Reference](docs/reference.md).

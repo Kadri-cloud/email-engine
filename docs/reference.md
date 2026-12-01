@@ -85,9 +85,11 @@ Redaction classes: `otp`, `card`, `iban`, `email`, `phone`, or `re:<pattern>`. R
 
 ## MCP server
 
-The MCP server (`src/mcp.ts`, run with `node dist/mcp.js`) is a thin consumer of the HTTP API that holds one scoped token. Whatever that token may see and do is exactly what the agent may see and do. It reads `ENGINE_URL` and `ENGINE_MCP_TOKEN` from its environment and talks to the client over stdio. It refuses to start without `ENGINE_MCP_TOKEN` and never uses the admin token.
+The MCP server (`src/mcp.ts`, run with `npx -y email-engine-mcp`, or `node dist/mcp.js` from a clone) is a thin consumer of the HTTP API that holds one scoped token. Whatever that token may see and do is exactly what the agent may see and do. It reads `ENGINE_URL` and `ENGINE_MCP_TOKEN` from its environment and talks to the client over stdio. It refuses to start without `ENGINE_MCP_TOKEN` and never uses the admin token.
 
 Tools: `search_mail` (text, tag or both), `get_message`, `get_thread`, `get_attachment`, `list_accounts_and_folders`, `list_events`, `list_tags`, `set_folders`, `move_message`, `set_flags`, `tag_message`, `delete_message`, `create_draft`, `send_mail`, `schedule_timer`, `get_action`, `approve_action`, `reject_action`, `undo_action`. With a `propose_only` token every write comes back as a proposal for a human to approve. `node test/mcp-smoke.mjs` drives the server as a client and checks all of this.
+
+Every tool carries MCP annotations so a client can decide what to confirm. Read-only: `search_mail`, `get_message`, `get_attachment`, `get_thread`, `list_accounts_and_folders`, `list_events`, `list_tags`, `get_action`. Destructive: `delete_message`, `send_mail`, `approve_action`. The rest are reversible writes. Tools that return text written by outside senders are marked open-world.
 
 ## Configuration
 

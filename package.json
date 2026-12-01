@@ -1,7 +1,6 @@
 {
-  "name": "email-engine",
-  "version": "0.1.0-beta.0",
-  "private": true,
+  "name": "email-engine-mcp",
+  "version": "0.2.0",
   "description": "Self-hosted MCP server and event engine that lets AI agents work with any mailbox safely: scoped tokens, an approval queue, a journal and undo.",
   "keywords": [
     "mcp",
@@ -20,12 +19,33 @@
     "event-sourcing"
   ],
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kadri-cloud/email-engine.git"
+  },
+  "homepage": "https://github.com/Kadri-cloud/email-engine#readme",
+  "bugs": {
+    "url": "https://github.com/Kadri-cloud/email-engine/issues"
+  },
   "type": "module",
+  "bin": {
+    "email-engine": "dist/index.js",
+    "email-engine-mcp": "dist/mcp.js"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "spec",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md"
+  ],
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "build": "tsc",
+    "prepack": "tsc",
     "start": "node dist/index.js",
     "mcp": "node dist/mcp.js",
     "test": "tsc && node --test \"dist/**/*.test.js\"",

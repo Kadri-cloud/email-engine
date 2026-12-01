@@ -1,5 +1,6 @@
 // Drive the MCP server as a client would: list tools, search, flag a message, read the log.
-// Usage: node test/mcp-smoke.mjs   (engine on :8080 with ENGINE_TOKEN=test)
+// Usage: node test/mcp-smoke.mjs   (engine on :8080 with ENGINE_TOKEN=test, first account on the Dovecot rig)
+import { ImapFlow } from "imapflow";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import assert from "node:assert/strict";
@@ -14,6 +15,21 @@ const admin = async (path, init = {}) => {
 // A propose-only triage token: the agent can look, and every write becomes a proposal.
 const health = await admin("/health");
 const account = health.accounts[0];
+
+// Seed what the steps below search for, so the run does not depend on mail other scripts left behind.
+// The account is assumed to be on the Dovecot rig (test/seed.mjs): user = local part, password "pass".
+const stamp = `smoke${Date.now()}`;
+const imap = new ImapFlow({ host: "127.0.0.1", port: 993, secure: true, auth: { user: account.address.split("@")[0], pass: "pass" }, tls: { rejectUnauthorized: false }, logger: false });
+await imap.connect();
+const raw = (subject, body) => `From: "Bank" <noreply@bank.example>\r\nTo: ${account.address}\r\nSubject: ${subject}\r\nMessage-ID: <${subject.replace(/\W/g, "")}@smoke>\r\nDate: ${new Date().toUTCString()}\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n${body}\r\n`;
+await imap.append("INBOX", raw(`Fruit ${stamp}`, "Keyword: pineapple."));
+await imap.append("INBOX", raw(`Your code ${stamp}`, "Your verification code is 482913. It expires in 10 minutes."));
+await imap.logout();
+for (let i = 0; ; i++) {
+  if ((await admin(`/search?q=${stamp}`)).results?.length >= 2) break;
+  if (i === 60) throw new Error("seeded messages were not indexed within 30 s");
+  await new Promise((r) => setTimeout(r, 500));
+}
 const token = await admin("/tokens", {
   method: "POST",
   body: JSON.stringify({ name: "mcp-agent", accounts: [account.id], actions: ["search", "get_message", "get_thread", "set_flags", "move", "propose", "get_action"], mode: "propose_only", redact: ["otp", "card"] }),
