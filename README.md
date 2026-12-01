@@ -4,6 +4,8 @@
 
 Free and open source under Apache-2.0. Self-hosted. No paid tier, no licence key, no usage limits.
 
+[Install](#install) · [Connect your agent](#connect-your-agent) · [Timeline and roadmap](#the-road-so-far-and-where-it-goes-next) · [Help build it](#help-build-it)
+
 email-engine is an open-source email engine and MCP server that you host yourself. It connects an AI agent to the mailbox you already have, on any provider, and puts a gate in between: the agent gets a scoped token, its risky actions wait for your approval, and everything it does is journaled so it can be undone.
 
 ```mermaid
@@ -15,7 +17,7 @@ flowchart LR
     E <-->|"changes in,<br/>actions out"| M
 ```
 
-> **Status: 0.2.0 beta.** A suite of 27 behaviour scenarios runs on 7 test targets, including real Dovecot and Stalwart servers, with no failures (not every scenario applies to every target). Gmail and Microsoft 365 are implemented over IMAP with OAuth but have not been run against the live services yet, and no run has lasted longer than an hour. Read [SECURITY.md](SECURITY.md) before you expose it to anything.
+> **Status: 0.2.0 beta.** A suite of 27 behaviour scenarios runs on 7 test targets, including real Dovecot and Stalwart servers, with no failures (not every scenario applies to every target). Gmail and Microsoft 365 are implemented over IMAP with OAuth but have not been run against the live services yet, and no run has lasted longer than an hour. Read [SECURITY.md](SECURITY.md) before you expose it to anything. What has been done so far and what comes next is in [the timeline and roadmap](#the-road-so-far-and-where-it-goes-next).
 
 ## Why agents need a gate
 
