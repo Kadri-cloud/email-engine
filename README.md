@@ -214,19 +214,55 @@ This project is independent and is not affiliated with EmailEngine, Postal Syste
 - [SECURITY.md](SECURITY.md): what is protected and what is not.
 - [AGENTS.md](AGENTS.md): how a coding agent should build, test and change this repository.
 
+## The road so far, and where it goes next
+
+The aim is simple to say: any AI agent, any mailbox, and a person who keeps the final say. Email is where a great deal of real work still happens, and agents are about to do much of it. This project wants to be the free, open gate they pass through.
+
+```mermaid
+timeline
+    title From first commit to 1.0
+    section Done
+        October 2026 : First working engine : MCP server and scoped tokens : Five mail adapters : Beta 0.1.0
+        December 2026 : Audit and security fixes : Tool safety labels : On npm as 0.2.0
+    section Ahead
+        Next : Localhost by default : MCP Registry listing : Crash safety and automatic tests
+        Then : Live Gmail and Microsoft 365 runs : Approval screen : Docker image
+        1.0 : Stable contract : Outside security review
+```
+
+### Done so far
+
+| When | What |
+| --- | --- |
+| **6 October 2026** | The first working engine: IMAP sync with push, the ordered event log, journaled actions with undo, Server-Sent Events. |
+| | Scoped tokens, redaction and plug-in events, then the MCP server. |
+| | JMAP, inbound SMTP, Gmail API and Microsoft Graph adapters behind one interface, and OAuth login over IMAP. |
+| | The conformance suite: the same scenarios against every server, with a public report. |
+| | Encrypted credentials, attachments and sending. Public beta 0.1.0. |
+| **1 December 2026** | A full audit of the code. It found that an agent could approve its own actions and that sending could add a hidden recipient. Both were fixed, with 17 new tests, before anything was published to npm. |
+| | The README rebuilt around diagrams, and the project positioned for AI agents. |
+| | Safety labels on all 19 MCP tools. |
+| | Version 0.2.0 published to npm as `email-engine-mcp`, with a one-command install. |
+
+### Where it goes next
+
+This is an order, not a set of dates. "Open" means nobody is on it and a pull request is welcome; open an issue first so two people do not build the same thing.
+
+| Step | What | Open to contributors |
+| --- | --- | --- |
+| **0.2.1 Safe defaults** | Listen on localhost only unless told otherwise. Keep account details out of the health check. List the server in the official MCP Registry. | Maintainer first |
+| **0.3 Runs unattended** | Timeouts on every network call, recovery of interrupted actions, a first sync that can resume. Automatic tests on every pull request. Live runs against Gmail and Microsoft 365. A soak run measured in days. | Live provider runs, the soak run |
+| **0.4 Easier to live with** | An approval screen, so approving is a click and not an API call. A command to add mailboxes and create tokens. A published Docker image. A body and attachment cache. Webhook signatures and a retry queue. | The cache, webhooks, the Docker image |
+| **0.5 Deeper agent safety** | Recipient allow-lists per token. A provenance mark on everything handed to an agent. Redaction for subjects and attachments. Push from Gmail and Microsoft Graph in place of polling. Graph child folders. STARTTLS on the inbound listener. | Push, child folders, STARTTLS |
+| **1.0 Stable** | A frozen event and action contract, an outside security review, and a compatibility report that covers the major providers. | Provider reports from everyone |
+
 ## Help build it
 
 This is a young project. What makes it real is more mailboxes and more eyes.
 
 - **Star the repository** if you want agents and email to meet safely. It is how the next person finds it.
 - **Run the suite against your mail provider** and open an issue with the report. It needs a throwaway mailbox and one command, and it is the most useful contribution there is. [How to run it](docs/testing.md#run-it-against-your-own-provider).
-- **Pick up one of these.** Each stands on its own:
-  - A body and attachment cache. Every fetch re-reads the message source today.
-  - Webhook signatures and a retry queue.
-  - STARTTLS on the inbound listener.
-  - Gmail Pub/Sub push and Graph change notifications. Both poll today.
-  - Graph child folders.
-  - A soak run measured in days.
+- **Pick up anything marked open** in the table above. Each item stands on its own.
 - **Bring your agent.** [AGENTS.md](AGENTS.md) tells a coding agent how to work in this repository, and [CONTRIBUTING.md](CONTRIBUTING.md) covers the ground rules for everyone.
 
 Questions and ideas are welcome in [Discussions](https://github.com/Kadri-cloud/email-engine/discussions).
