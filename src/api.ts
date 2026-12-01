@@ -3,10 +3,10 @@
 // the admin token sees everything, a scoped token sees only what it names.
 import { Hono } from "hono";
 import { streamSSE } from "hono/streaming";
-import { AccountConfig, ActionRequest, EventType, PublishRequest, TokenCreate } from "./schema.js";
+import { AccountConfig, ActionRequest, EventType, HIGH_RISK, PublishRequest, TokenCreate } from "./schema.js";
 import { ADMIN, allowsAccount, allowsAction, allowsFolders, hashSecret, mintSecret, redact, resolveScope, visibleEvent, type Scope } from "./scope.js";
 import { newId } from "./store.js";
-import { ScopeError, type Engine } from "./sync.js";
+import { NotFoundError, ScopeError, type Engine } from "./sync.js";
 
 type Env = { Variables: { scope: Scope } };
 
@@ -187,6 +187,9 @@ export function createApi(engine: Engine, adminToken: string) {
   app.post("/tokens", adminOnly, async (c) => {
     const parsed = TokenCreate.safeParse(await c.req.json());
     if (!parsed.success) return c.json({ error: parsed.error.issues }, 400);
+    // The name is the token's identity in requested_by: never the admin's, never shared.
+    if (parsed.data.name.toLowerCase() === ADMIN.name) return c.json({ error: "the name admin is reserved" }, 400);
+    if (store.tokens().some((t) => t.name === parsed.data.name)) return c.json({ error: "a token with this name already exists" }, 409);
     const id = newId("tok");
     const secret = mintSecret();
     store.insertToken(id, hashSecret(secret), parsed.data);
@@ -208,7 +211,7 @@ export function createApi(engine: Engine, adminToken: string) {
     try {
       return c.json(await fn());
     } catch (e: any) {
-      return c.json({ error: e.message }, e instanceof ScopeError ? 403 : 400);
+      return c.json({ error: e.message }, e instanceof ScopeError ? 403 : e instanceof NotFoundError ? 404 : 400);
     }
   };
 
@@ -217,16 +220,23 @@ export function createApi(engine: Engine, adminToken: string) {
     const parsed = ActionRequest.safeParse(await c.req.json());
     if (!parsed.success) return c.json({ error: parsed.error.issues }, 400);
     if (!allowsAction(s, parsed.data.type)) return forbidden(c, `token may not ${parsed.data.type}`);
-    const mode = s.mode === "propose_only" || c.req.query("mode") === "propose" ? "propose" : "direct";
-    return handle(c, () => engine.submitAction(parsed.data, s.name, mode, s.accounts));
+    // High-risk verbs from any token but the admin always queue for a human.
+    const propose = s.mode === "propose_only" || c.req.query("mode") === "propose" || (s !== ADMIN && HIGH_RISK.has(parsed.data.type));
+    return handle(c, () => engine.submitAction(parsed.data, s.name, propose ? "propose" : "direct", s.accounts, (m) => messageVisible(s, m)));
   });
   app.get("/actions/:id", (c) => {
     const r = scopedAction(c, c.req.param("id"), "get_action");
     return r.error ?? c.json(r.a);
   });
   app.post("/actions/:id/approve", (c) => {
+    const s = c.get("scope");
     const r = scopedAction(c, c.req.param("id"), "approve");
-    return r.error ?? handle(c, () => engine.approve(r.a!.id, c.get("scope").name));
+    if (r.error) return r.error;
+    // Approval is never implied: the admin, or a direct token that names approve and is not the proposer.
+    if (s !== ADMIN && (!s.actions.includes("approve") || s.mode === "propose_only" || r.a!.requested_by === s.name)) {
+      return forbidden(c, "token may not approve this action");
+    }
+    return handle(c, () => engine.approve(r.a!.id, s.name));
   });
   app.post("/actions/:id/reject", (c) => {
     const r = scopedAction(c, c.req.param("id"), "reject");
@@ -234,7 +244,10 @@ export function createApi(engine: Engine, adminToken: string) {
   });
   app.post("/actions/:id/undo", (c) => {
     const r = scopedAction(c, c.req.param("id"), "undo");
-    return r.error ?? handle(c, () => engine.undo(r.a!.id, c.get("scope").name));
+    if (r.error) return r.error;
+    // Undo executes at once, so a propose_only token may not use it to write outside the queue.
+    if (c.get("scope").mode === "propose_only") return forbidden(c, "token may not undo");
+    return handle(c, () => engine.undo(r.a!.id, c.get("scope").name));
   });
 
   return app;

@@ -167,10 +167,17 @@ export const ActionStatus = z.enum([
 ]);
 export type ActionStatus = z.infer<typeof ActionStatus>;
 
+/** An address the engine writes into mail it composes. Stricter than Address, which must accept whatever real mail carries. */
+export const Recipient = z.object({
+  // One addr-spec: local@domain, no whitespace, control characters or the characters that delimit or quote addresses.
+  address: z.string().regex(/^[^\s\p{Cc}<>,;"@]+@[^\s\p{Cc}<>,;"@]+$/u, "a single address, like name@example.com"),
+  name: z.string().regex(/^\P{Cc}*$/u, "no line breaks or control characters").optional(),
+});
+
 const Draft = z.object({
   account: z.string(),
-  to: z.array(Address),
-  cc: z.array(Address).default([]),
+  to: z.array(Recipient),
+  cc: z.array(Recipient).default([]),
   subject: z.string(),
   text: z.string(),
   in_reply_to: z.string().optional(), // engine message id

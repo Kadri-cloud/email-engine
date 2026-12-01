@@ -4,6 +4,7 @@
 import { ImapFlow, type FetchMessageObject, type FetchQueryObject, type MessageStructureObject } from "imapflow";
 import { OAuthClient } from "./oauth.js";
 import nodemailer from "nodemailer";
+import addressparser from "nodemailer/lib/addressparser/index.js";
 import { roleFromName, type Adapter, type RemoteFolder, type RemoteMessage, type SyncSink } from "./adapter.js";
 import type { Address, Capabilities, Flags, FolderRole, ImapAccountConfig } from "./schema.js";
 
@@ -70,6 +71,18 @@ export function parseHeaders(buf: Buffer | undefined): Record<string, string> {
     out[name] = out[name] ? `${out[name]} ${value}` : value;
   }
   return out;
+}
+
+/**
+ * SMTP envelope from a raw message's own headers: the sender and every To, Cc and Bcc recipient.
+ * RFC 5322 parsing, groups flattened, only parsed addr-specs: display names and the body never count.
+ */
+export function envelopeOf(raw: Buffer): { from: string | undefined; to: string[] } {
+  // Raw source carries no envelope for the library; build it from the headers, which end at the first blank line.
+  const ends = [raw.indexOf("\r\n\r\n"), raw.indexOf("\n\n")].filter((i) => i >= 0);
+  const h = parseHeaders(raw.subarray(0, ends.length ? Math.min(...ends) : raw.length));
+  const addresses = (v: string | undefined) => addressparser(v ?? "", { flatten: true }).map((a) => a.address).filter(Boolean);
+  return { from: addresses(h["from"])[0], to: [...addresses(h["to"]), ...addresses(h["cc"]), ...addresses(h["bcc"])] };
 }
 
 function hasAttachment(node: MessageStructureObject | undefined): boolean {
@@ -433,11 +446,7 @@ export class ImapAdapter implements Adapter {
   async send(raw: Buffer) {
     const s = this.cfg.smtp;
     if (!s) throw new Error("account has no SMTP configuration");
-    // Raw source carries no envelope for the library; build it from the headers.
-    const headerBlock = raw.subarray(0, Math.max(raw.indexOf("\r\n\r\n"), raw.indexOf("\n\n"), 0) || raw.length);
-    const h = parseHeaders(headerBlock);
-    const addresses = (v: string | undefined) => (v ?? "").match(/[^\s<>,;"]+@[^\s<>,;"]+/g) ?? [];
-    const to = [...addresses(h["to"]), ...addresses(h["cc"]), ...addresses(h["bcc"])];
+    const { from, to } = envelopeOf(raw);
     if (!to.length) throw new Error("message has no recipients");
     const t = nodemailer.createTransport({
       host: s.host,
@@ -446,7 +455,7 @@ export class ImapAdapter implements Adapter {
       auth: s.pass || !this.oauth ? { user: s.user, pass: s.pass } : { type: "OAuth2", user: s.user, accessToken: await this.oauth.token() },
       tls: this.cfg.imap.insecure_tls ? { rejectUnauthorized: false } : undefined,
     });
-    await t.sendMail({ raw, envelope: { from: addresses(h["from"])[0] ?? this.cfg.address, to } });
+    await t.sendMail({ raw, envelope: { from: from ?? this.cfg.address, to } });
   }
 
   async close() {

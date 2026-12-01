@@ -128,10 +128,12 @@
             "type": "object",
             "properties": {
               "address": {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[^\\s\\p{Cc}<>,;\"@]+@[^\\s\\p{Cc}<>,;\"@]+$"
               },
               "name": {
-                "type": "string"
+                "type": "string",
+                "pattern": "^\\P{Cc}*$"
               }
             },
             "required": [
@@ -147,10 +149,12 @@
             "type": "object",
             "properties": {
               "address": {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[^\\s\\p{Cc}<>,;\"@]+@[^\\s\\p{Cc}<>,;\"@]+$"
               },
               "name": {
-                "type": "string"
+                "type": "string",
+                "pattern": "^\\P{Cc}*$"
               }
             },
             "required": [
@@ -204,10 +208,12 @@
                 "type": "object",
                 "properties": {
                   "address": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^[^\\s\\p{Cc}<>,;\"@]+@[^\\s\\p{Cc}<>,;\"@]+$"
                   },
                   "name": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^\\P{Cc}*$"
                   }
                 },
                 "required": [
@@ -223,10 +229,12 @@
                 "type": "object",
                 "properties": {
                   "address": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^[^\\s\\p{Cc}<>,;\"@]+@[^\\s\\p{Cc}<>,;\"@]+$"
                   },
                   "name": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^\\P{Cc}*$"
                   }
                 },
                 "required": [

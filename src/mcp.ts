@@ -9,9 +9,9 @@ import { randomBytes } from "node:crypto";
 import { z } from "zod";
 
 const BASE = (process.env.ENGINE_URL ?? "http://127.0.0.1:8080").replace(/\/$/, "");
-const TOKEN = process.env.ENGINE_MCP_TOKEN ?? process.env.ENGINE_TOKEN;
+const TOKEN = process.env.ENGINE_MCP_TOKEN; // never the admin ENGINE_TOKEN
 if (!TOKEN) {
-  console.error("ENGINE_MCP_TOKEN (a scoped token) or ENGINE_TOKEN is required");
+  console.error("ENGINE_MCP_TOKEN is required: a scoped token from POST /tokens. The admin ENGINE_TOKEN is not used.");
   process.exit(1);
 }
 
@@ -59,8 +59,8 @@ server.registerTool(
   },
   async ({ message_id, include_body }) => {
     try {
-      const m = await api(`/messages/${message_id}`);
-      const body = include_body ? await api(`/messages/${message_id}/body`) : null;
+      const m = await api(`/messages/${encodeURIComponent(message_id)}`);
+      const body = include_body ? await api(`/messages/${encodeURIComponent(message_id)}/body`) : null;
       return json({ ...m, body });
     } catch (e) {
       return fail(e);
@@ -76,7 +76,7 @@ server.registerTool(
   },
   async ({ message_id, index }) => {
     try {
-      const r = await fetch(`${BASE}/messages/${message_id}/attachments/${index}`, { headers: { authorization: `Bearer ${TOKEN}` } });
+      const r = await fetch(`${BASE}/messages/${encodeURIComponent(message_id)}/attachments/${encodeURIComponent(index)}`, { headers: { authorization: `Bearer ${TOKEN}` } });
       if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
       const type = r.headers.get("content-type") ?? "application/octet-stream";
       const buf = Buffer.from(await r.arrayBuffer());
@@ -88,7 +88,7 @@ server.registerTool(
           { type: "text" as const, text: `${name} (${type}, ${buf.length} bytes)` },
           textual
             ? { type: "text" as const, text: buf.toString("utf8") }
-            : { type: "resource" as const, resource: { uri: `${BASE}/messages/${message_id}/attachments/${index}`, mimeType: type, blob: buf.toString("base64") } },
+            : { type: "resource" as const, resource: { uri: `${BASE}/messages/${encodeURIComponent(message_id)}/attachments/${encodeURIComponent(index)}`, mimeType: type, blob: buf.toString("base64") } },
         ],
       };
     } catch (e) {
@@ -102,7 +102,7 @@ server.registerTool(
   { description: "All messages in a conversation, oldest first, with as_of.", inputSchema: { thread_id: z.string() } },
   async ({ thread_id }) => {
     try {
-      return json(await api(`/threads/${thread_id}`));
+      return json(await api(`/threads/${encodeURIComponent(thread_id)}`));
     } catch (e) {
       return fail(e);
     }
@@ -116,7 +116,7 @@ server.registerTool(
     try {
       const accounts = await api("/accounts");
       const out = [];
-      for (const a of accounts) out.push({ ...a, folders: await api(`/accounts/${a.id}/folders`) });
+      for (const a of accounts) out.push({ ...a, folders: await api(`/accounts/${encodeURIComponent(a.id)}/folders`) });
       return json(out);
     } catch (e) {
       return fail(e);
@@ -200,16 +200,16 @@ server.registerTool(
 
 // ----- action lifecycle -----
 server.registerTool("get_action", { description: "Status, journal and result of an action.", inputSchema: { action_id: z.string() } }, async ({ action_id }) =>
-  api(`/actions/${action_id}`).then(json, fail),
+  api(`/actions/${encodeURIComponent(action_id)}`).then(json, fail),
 );
 server.registerTool("approve_action", { description: "Approve a proposed action so it executes. Needs a token with approve rights.", inputSchema: { action_id: z.string() } }, async ({ action_id }) =>
-  api(`/actions/${action_id}/approve`, { method: "POST" }).then(json, fail),
+  api(`/actions/${encodeURIComponent(action_id)}/approve`, { method: "POST" }).then(json, fail),
 );
 server.registerTool("reject_action", { description: "Reject a proposed action. Nothing touches the mailbox.", inputSchema: { action_id: z.string() } }, async ({ action_id }) =>
-  api(`/actions/${action_id}/reject`, { method: "POST" }).then(json, fail),
+  api(`/actions/${encodeURIComponent(action_id)}/reject`, { method: "POST" }).then(json, fail),
 );
 server.registerTool("undo_action", { description: "Revert an executed action from its journal, within the undo window.", inputSchema: { action_id: z.string() } }, async ({ action_id }) =>
-  api(`/actions/${action_id}/undo`, { method: "POST" }).then(json, fail),
+  api(`/actions/${encodeURIComponent(action_id)}/undo`, { method: "POST" }).then(json, fail),
 );
 
 // ----- the log as a resource -----

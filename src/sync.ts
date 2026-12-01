@@ -21,6 +21,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const DAY = 86_400_000;
 
 export class ScopeError extends Error {}
+export class NotFoundError extends Error {}
 
 type Folder = ReturnType<Store["upsertFolder"]>;
 
@@ -551,10 +552,28 @@ export class Engine {
     return this.store.actionById(id);
   }
 
-  async submitAction(req: ActionRequest, requestedBy: string, mode: "direct" | "propose", allowedAccounts: string[] = []) {
+  async submitAction(
+    req: ActionRequest,
+    requestedBy: string,
+    mode: "direct" | "propose",
+    allowedAccounts: string[] = [],
+    visible: (m: MessageRow) => boolean = () => true,
+  ) {
     const existing = this.store.actionByKey(req.client_key);
-    if (existing) return existing; // idempotent: same key, same answer
+    if (existing) {
+      // idempotent: same key, same answer, but only to the requester who made it
+      if (existing.requested_by !== requestedBy || (allowedAccounts.length && !allowedAccounts.includes(existing.account))) {
+        throw new ScopeError("client_key already used by another requester");
+      }
+      return existing;
+    }
     const params = ActionParams[req.type].parse(req.params);
+    // Every message the action names must be one the caller can read; unknown and invisible look the same.
+    for (const id of [(params as any).message_id, (params as any).draft_id, (params as any).in_reply_to]) {
+      if (id === undefined) continue;
+      const m = this.store.messageById(id);
+      if (!m || !visible(m)) throw new NotFoundError("not found");
+    }
     const account = this.accountFor(req.type, params);
     if (allowedAccounts.length && !allowedAccounts.includes(account)) throw new ScopeError("account not in token scope");
     const id = newId("act");
@@ -742,6 +761,7 @@ export class Engine {
       case "send": {
         let raw: Buffer;
         let messageId: string;
+        let draft: { path: string; ref: string } | null = null;
         if (p.draft_id) {
           const d = this.need(p.draft_id);
           const { folder, ref } = r.locate(d);
@@ -749,19 +769,27 @@ export class Engine {
           if (!src) throw new Error("draft source unavailable");
           raw = src;
           messageId = d.header_message_id ?? "";
-          await r.adapter.send(raw);
-          await r.adapter.expunge(folder.path, ref);
-          await r.syncPaths([folder.path]);
+          draft = { path: folder.path, ref };
         } else {
           ({ raw, messageId } = await this.compose(r, p, true));
-          await r.adapter.send(raw);
         }
-        const sent = r.folderByRole("sent");
-        if (sent && r.adapter.capabilities?.sent_copy !== "server") {
-          await r.adapter.append(sent.path, raw, { seen: true });
+        await r.adapter.send(raw);
+        // The mail is out: from here a failure must not mark the action failed, or a retry sends it twice.
+        let sentCopy: string | undefined;
+        try {
+          if (draft) {
+            await r.adapter.expunge(draft.path, draft.ref);
+            await r.syncPaths([draft.path]);
+          }
+          const sent = r.folderByRole("sent");
+          if (sent && r.adapter.capabilities?.sent_copy !== "server") {
+            await r.adapter.append(sent.path, raw, { seen: true });
+          }
+          if (sent) await r.syncPaths([sent.path]);
+        } catch (e: any) {
+          sentCopy = `failed: ${e?.message ?? e}`;
         }
-        if (sent) await r.syncPaths([sent.path]);
-        return { journal: null, result: { message_id: mintMessageId(a.account, messageId, "") } };
+        return { journal: null, result: { message_id: mintMessageId(a.account, messageId, ""), ...(sentCopy ? { sent_copy: sentCopy } : {}) } };
       }
       case "schedule_timer": {
         const id = newId("tmr");
@@ -831,11 +859,11 @@ export class Engine {
         references = [...parent.refs, parent.header_message_id].join(" ");
       }
     }
-    const fmt = (a: Address) => (a.name ? `"${a.name.replace(/"/g, "")}" <${a.address}>` : a.address);
+    // Structured { name, address } objects: MailComposer quotes and encodes names itself.
     const raw = await new MailComposer({
       from: r.config.address,
-      to: p.to.map(fmt).join(", "),
-      cc: p.cc?.length ? p.cc.map(fmt).join(", ") : undefined,
+      to: p.to as Address[],
+      cc: p.cc?.length ? (p.cc as Address[]) : undefined,
       subject: p.subject,
       text: p.text,
       inReplyTo,

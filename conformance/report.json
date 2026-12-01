@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-06T20:35:21.597Z",
+  "generated_at": "2026-12-01T06:41:26.786Z",
   "engine_version": "0.1.0-beta.0",
   "targets": [
     {
@@ -16,97 +16,97 @@
         {
           "name": "arrival: exactly one message.received and one thread.updated, with trust",
           "status": "PASS",
-          "ms": 1183,
-          "note": "619 ms, trust=suspicious"
+          "ms": 1203,
+          "note": "633 ms, trust=suspicious"
         },
         {
           "name": "search: full-text finds body text from the sync-time snippet",
           "status": "PASS",
-          "ms": 21,
+          "ms": 4,
           "note": "1 hit(s)"
         },
         {
           "name": "body: fetched on demand from the server and parsed",
           "status": "PASS",
-          "ms": 78,
+          "ms": 55,
           "note": "61 chars"
         },
         {
           "name": "set_flags via the engine: one message.updated with before/after",
           "status": "PASS",
-          "ms": 348,
+          "ms": 343,
           "note": "seen false -> true"
         },
         {
           "name": "flag change from another client arrives as message.updated",
           "status": "PASS",
-          "ms": 949,
-          "note": "206 ms"
+          "ms": 928,
+          "note": "211 ms"
         },
         {
           "name": "move via the engine to archive, then undo",
           "status": "PASS",
-          "ms": 141,
+          "ms": 108,
           "note": "same message id throughout"
         },
         {
           "name": "set_folders: a message in two folders at once, then undo back to one",
           "status": "PASS",
-          "ms": 90,
+          "ms": 81,
           "note": "both folders (2), then back to inbox, one id throughout"
         },
         {
           "name": "tags: engine-owned tags set, searched, listed, scoped and undone",
           "status": "PASS",
-          "ms": 17,
+          "ms": 13,
           "note": "set, found by tag and by text+tag, listed, invalid name rejected, removed, undone"
         },
         {
           "name": "move from another client: one message.updated, no received, no deleted",
           "status": "PASS",
-          "ms": 30702,
-          "note": "413 ms out, 29584 ms back in, id stable"
+          "ms": 30398,
+          "note": "426 ms out, 29367 ms back in, id stable"
         },
         {
           "name": "expunge from another client: exactly one message.deleted",
           "status": "PASS",
-          "ms": 1940,
-          "note": "620 ms"
+          "ms": 1864,
+          "note": "621 ms"
         },
         {
           "name": "idempotency: same client_key returns the same action",
           "status": "PASS",
-          "ms": 82,
-          "note": "act_4f36b5fb0d7be074"
+          "ms": 20,
+          "note": "act_9fed1cca74572eed"
         },
         {
           "name": "propose -> approve: delete to trash only after approval, then undo",
           "status": "PASS",
-          "ms": 182,
+          "ms": 99,
           "note": "proposed, approved, trashed, reverted"
         },
         {
           "name": "permanent delete: exactly one message.deleted",
           "status": "PASS",
-          "ms": 544,
+          "ms": 532,
           "note": "deleted"
         },
         {
           "name": "reject: a rejected proposal never touches the server",
           "status": "PASS",
-          "ms": 3,
+          "ms": 6,
           "note": "rejected"
         },
         {
           "name": "create_draft: lands in Drafts as a draft, threaded with its parent, then undone",
           "status": "PASS",
-          "ms": 113,
+          "ms": 122,
           "note": "created in thread, then removed"
         },
         {
           "name": "attachments: listed on the message and downloadable byte for byte",
           "status": "PASS",
-          "ms": 527,
+          "ms": 509,
           "note": "2 listed, csv and 1 KB binary identical, index 9 is 404"
         },
         {
@@ -118,74 +118,74 @@
         {
           "name": "schedule_timer: fires as timer.fired with the payload",
           "status": "PASS",
-          "ms": 5883,
-          "note": "fired after 5879 ms"
+          "ms": 6415,
+          "note": "fired after 6412 ms"
         },
         {
           "name": "flag storm: 25 flag changes from another client arrive as exactly 25 updates",
           "status": "PASS",
-          "ms": 3627,
-          "note": "698 ms for 25"
+          "ms": 3536,
+          "note": "659 ms for 25"
         },
         {
           "name": "tokens: scoped token sees only allowed types in allowed folders; propose_only writes queue; forbidden verbs 403",
           "status": "PASS",
-          "ms": 36,
+          "ms": 26,
           "note": "108 visible events"
         },
         {
           "name": "redaction: one-time codes and card numbers masked for the scoped token, raw for admin, snippet too",
           "status": "PASS",
-          "ms": 750,
+          "ms": 683,
           "note": "masked for agent, raw for admin"
         },
         {
           "name": "folder scope: a message moved out of the allowed folder disappears for the scoped token, and returns",
           "status": "PASS",
-          "ms": 111,
+          "ms": 90,
           "note": "404 while archived, 200 when back"
         },
         {
           "name": "publish: a plug-in token appends a derived event; core types reserved; non-publishers refused",
           "status": "PASS",
-          "ms": 22,
+          "ms": 5,
           "note": "derived event stored with publisher name"
         },
         {
           "name": "tokens: expired and deleted tokens are unauthorized",
           "status": "PASS",
-          "ms": 14,
+          "ms": 3,
           "note": "401 for both"
         },
         {
           "name": "cursor log: strictly increasing, no gaps",
           "status": "PASS",
-          "ms": 13,
+          "ms": 2,
           "note": "165 events contiguous"
         },
         {
           "name": "offline catch-up: changes made while the engine was down arrive exactly once after restart",
           "status": "PASS",
-          "ms": 3321,
+          "ms": 3073,
           "note": "1 received, 1 updated, 0 deleted, no duplicates"
         }
       ],
       "quirks": [
-        "Push: idle, 619 ms to message.received",
-        "A message moved into the inbox by another client took 29584 ms to be noticed (server notifies late for mail copied into an already-seen state)",
-        "25 external flag changes delivered in 698 ms",
+        "Push: idle, 633 ms to message.received",
+        "A message moved into the inbox by another client took 29367 ms to be noticed (server notifies late for mail copied into an already-seen state)",
+        "25 external flag changes delivered in 659 ms",
         "Incremental sync: qresync; expunge detection: VANISHED",
         "Folder model: folders; roles: archive=Archive, drafts=Drafts, inbox=INBOX, spam=Junk, sent=Sent, trash=Trash",
         "Threads: none",
         "Sent copy filed by: client"
       ],
       "measurements": {
-        "push_ms": 619,
-        "external_flag_ms": 206,
-        "external_move_out_ms": 413,
-        "external_move_in_ms": 29584,
-        "external_expunge_ms": 620,
-        "storm_ms": 698
+        "push_ms": 633,
+        "external_flag_ms": 211,
+        "external_move_out_ms": 426,
+        "external_move_in_ms": 29367,
+        "external_expunge_ms": 621,
+        "storm_ms": 659
       },
       "extensions": [
         "IMAP4rev1",
@@ -286,79 +286,79 @@
         {
           "name": "arrival: exactly one message.received and one thread.updated, with trust",
           "status": "PASS",
-          "ms": 738,
-          "note": "210 ms, trust=suspicious"
+          "ms": 737,
+          "note": "214 ms, trust=suspicious"
         },
         {
           "name": "search: full-text finds body text from the sync-time snippet",
           "status": "PASS",
-          "ms": 3,
+          "ms": 1,
           "note": "1 hit(s)"
         },
         {
           "name": "body: fetched on demand from the server and parsed",
           "status": "PASS",
-          "ms": 19,
+          "ms": 34,
           "note": "61 chars"
         },
         {
           "name": "set_flags via the engine: one message.updated with before/after",
           "status": "PASS",
-          "ms": 335,
+          "ms": 336,
           "note": "seen false -> true"
         },
         {
           "name": "flag change from another client arrives as message.updated",
           "status": "PASS",
-          "ms": 481,
-          "note": "207 ms"
+          "ms": 490,
+          "note": "215 ms"
         },
         {
           "name": "move via the engine to archive, then undo",
           "status": "PASS",
-          "ms": 113,
+          "ms": 94,
           "note": "same message id throughout"
         },
         {
           "name": "set_folders: a message in two folders at once, then undo back to one",
           "status": "PASS",
-          "ms": 60,
+          "ms": 91,
           "note": "both folders (2), then back to inbox, one id throughout"
         },
         {
           "name": "tags: engine-owned tags set, searched, listed, scoped and undone",
           "status": "PASS",
-          "ms": 12,
+          "ms": 14,
           "note": "set, found by tag and by text+tag, listed, invalid name rejected, removed, undone"
         },
         {
           "name": "move from another client: one message.updated, no received, no deleted",
           "status": "PASS",
-          "ms": 972,
-          "note": "212 ms out, 211 ms back in, id stable"
+          "ms": 1001,
+          "note": "213 ms out, 214 ms back in, id stable"
         },
         {
           "name": "expunge from another client: exactly one message.deleted",
           "status": "PASS",
-          "ms": 981,
-          "note": "214 ms"
+          "ms": 964,
+          "note": "209 ms"
         },
         {
           "name": "idempotency: same client_key returns the same action",
           "status": "PASS",
-          "ms": 28,
-          "note": "act_0f887b0ef21f5092"
+          "ms": 40,
+          "note": "act_8bf1ee3d9578320a"
         },
         {
           "name": "propose -> approve: delete to trash only after approval, then undo",
           "status": "PASS",
-          "ms": 92,
+          "ms": 102,
           "note": "proposed, approved, trashed, reverted"
         },
         {
           "name": "permanent delete: exactly one message.deleted",
           "status": "PASS",
-          "ms": 285,
+          "ms": 275,
           "note": "deleted"
         },
         {
@@ -370,37 +370,37 @@
         {
           "name": "create_draft: lands in Drafts as a draft, threaded with its parent, then undone",
           "status": "PASS",
-          "ms": 64,
+          "ms": 55,
           "note": "created in thread, then removed"
         },
         {
           "name": "attachments: listed on the message and downloadable byte for byte",
           "status": "PASS",
-          "ms": 268,
+          "ms": 256,
           "note": "2 listed, csv and 1 KB binary identical, index 9 is 404"
         },
         {
           "name": "send: delivered to another mailbox, marked machine-sent, copy filed in Sent",
           "status": "PASS",
-          "ms": 53,
+          "ms": 59,
           "note": "delivered in 23 ms, sent copy after 1 ms, filed by client"
         },
         {
           "name": "schedule_timer: fires as timer.fired with the payload",
           "status": "PASS",
-          "ms": 3607,
-          "note": "fired after 3605 ms"
+          "ms": 3545,
+          "note": "fired after 3543 ms"
         },
         {
           "name": "flag storm: 25 flag changes from another client arrive as exactly 25 updates",
           "status": "PASS",
-          "ms": 2021,
-          "note": "373 ms for 25"
+          "ms": 2064,
+          "note": "338 ms for 25"
         },
         {
           "name": "tokens: scoped token sees only allowed types in allowed folders; propose_only writes queue; forbidden verbs 403",
           "status": "PASS",
-          "ms": 50,
+          "ms": 55,
           "note": "113 visible events"
         },
         {
@@ -412,19 +412,19 @@
         {
           "name": "folder scope: a message moved out of the allowed folder disappears for the scoped token, and returns",
           "status": "PASS",
-          "ms": 80,
+          "ms": 93,
           "note": "404 while archived, 200 when back"
         },
         {
           "name": "publish: a plug-in token appends a derived event; core types reserved; non-publishers refused",
           "status": "PASS",
-          "ms": 5,
+          "ms": 6,
           "note": "derived event stored with publisher name"
         },
         {
           "name": "tokens: expired and deleted tokens are unauthorized",
           "status": "PASS",
-          "ms": 3,
+          "ms": 4,
           "note": "401 for both"
         },
         {
@@ -436,25 +436,25 @@
         {
           "name": "offline catch-up: changes made while the engine was down arrive exactly once after restart",
           "status": "PASS",
-          "ms": 2696,
+          "ms": 2913,
           "note": "1 received, 1 updated, 0 deleted, no duplicates"
         }
       ],
       "quirks": [
-        "Push: idle, 210 ms to message.received",
-        "25 external flag changes delivered in 373 ms",
+        "Push: idle, 214 ms to message.received",
+        "25 external flag changes delivered in 338 ms",
         "Incremental sync: qresync; expunge detection: VANISHED",
         "Folder model: folders; roles: archive=Archive, trash=Deleted Items, drafts=Drafts, inbox=INBOX, spam=Junk Mail, sent=Sent Items",
         "Threads: none",
         "Sent copy filed by: client"
       ],
       "measurements": {
-        "push_ms": 210,
-        "external_flag_ms": 207,
-        "external_move_out_ms": 212,
-        "external_move_in_ms": 211,
-        "external_expunge_ms": 214,
-        "storm_ms": 373
+        "push_ms": 214,
+        "external_flag_ms": 215,
+        "external_move_out_ms": 213,
+        "external_move_in_ms": 214,
+        "external_expunge_ms": 209,
+        "storm_ms": 338
       },
       "extensions": [
         "IMAP4rev2",
@@ -547,139 +547,139 @@
         {
           "name": "arrival: exactly one message.received and one thread.updated, with trust",
           "status": "PASS",
-          "ms": 729,
-          "note": "206 ms, trust=suspicious"
+          "ms": 743,
+          "note": "220 ms, trust=suspicious"
         },
         {
           "name": "search: full-text finds body text from the sync-time snippet",
           "status": "PASS",
-          "ms": 1,
+          "ms": 2,
           "note": "1 hit(s)"
         },
         {
           "name": "body: fetched on demand from the server and parsed",
           "status": "PASS",
-          "ms": 17,
+          "ms": 38,
           "note": "61 chars"
         },
         {
           "name": "set_flags via the engine: one message.updated with before/after",
           "status": "PASS",
-          "ms": 337,
+          "ms": 355,
           "note": "seen false -> true"
         },
         {
           "name": "flag change from another client arrives as message.updated",
           "status": "PASS",
-          "ms": 464,
-          "note": "212 ms"
+          "ms": 454,
+          "note": "210 ms"
         },
         {
           "name": "move via the engine to archive, then undo",
           "status": "PASS",
-          "ms": 83,
+          "ms": 89,
           "note": "same message id throughout"
         },
         {
           "name": "set_folders: a message in two folders at once, then undo back to one",
           "status": "PASS",
-          "ms": 54,
+          "ms": 92,
           "note": "both folders (2), then back to inbox, one id throughout"
         },
         {
           "name": "tags: engine-owned tags set, searched, listed, scoped and undone",
           "status": "PASS",
-          "ms": 11,
+          "ms": 13,
           "note": "set, found by tag and by text+tag, listed, invalid name rejected, removed, undone"
         },
         {
           "name": "move from another client: one message.updated, no received, no deleted",
           "status": "PASS",
-          "ms": 965,
-          "note": "208 ms out, 216 ms back in, id stable"
+          "ms": 973,
+          "note": "205 ms out, 204 ms back in, id stable"
         },
         {
           "name": "expunge from another client: exactly one message.deleted",
           "status": "PASS",
-          "ms": 981,
-          "note": "213 ms"
+          "ms": 1037,
+          "note": "206 ms"
         },
         {
           "name": "idempotency: same client_key returns the same action",
           "status": "PASS",
-          "ms": 24,
-          "note": "act_d1629d80a7e275e0"
+          "ms": 28,
+          "note": "act_3c319754f061ac3e"
         },
         {
           "name": "propose -> approve: delete to trash only after approval, then undo",
           "status": "PASS",
-          "ms": 69,
+          "ms": 105,
           "note": "proposed, approved, trashed, reverted"
         },
         {
           "name": "permanent delete: exactly one message.deleted",
           "status": "PASS",
-          "ms": 259,
+          "ms": 262,
           "note": "deleted"
         },
         {
           "name": "reject: a rejected proposal never touches the server",
           "status": "PASS",
-          "ms": 4,
+          "ms": 3,
           "note": "rejected"
         },
         {
           "name": "create_draft: lands in Drafts as a draft, threaded with its parent, then undone",
           "status": "PASS",
-          "ms": 50,
+          "ms": 60,
           "note": "created in thread, then removed"
         },
         {
           "name": "attachments: listed on the message and downloadable byte for byte",
           "status": "PASS",
-          "ms": 255,
+          "ms": 292,
           "note": "2 listed, csv and 1 KB binary identical, index 9 is 404"
         },
         {
           "name": "send: delivered to another mailbox, marked machine-sent, copy filed in Sent",
           "status": "PASS",
-          "ms": 49,
+          "ms": 52,
           "note": "delivered in 21 ms, sent copy after 1 ms, filed by client"
         },
         {
           "name": "schedule_timer: fires as timer.fired with the payload",
           "status": "PASS",
-          "ms": 3750,
-          "note": "fired after 3748 ms"
+          "ms": 3355,
+          "note": "fired after 3352 ms"
         },
         {
           "name": "flag storm: 25 flag changes from another client arrive as exactly 25 updates",
           "status": "PASS",
-          "ms": 1985,
-          "note": "338 ms for 25"
+          "ms": 2041,
+          "note": "334 ms for 25"
         },
         {
           "name": "tokens: scoped token sees only allowed types in allowed folders; propose_only writes queue; forbidden verbs 403",
           "status": "PASS",
-          "ms": 55,
+          "ms": 28,
           "note": "113 visible events"
         },
         {
           "name": "redaction: one-time codes and card numbers masked for the scoped token, raw for admin, snippet too",
           "status": "PASS",
-          "ms": 271,
+          "ms": 247,
           "note": "masked for agent, raw for admin"
         },
         {
           "name": "folder scope: a message moved out of the allowed folder disappears for the scoped token, and returns",
           "status": "PASS",
-          "ms": 85,
+          "ms": 88,
           "note": "404 while archived, 200 when back"
         },
         {
           "name": "publish: a plug-in token appends a derived event; core types reserved; non-publishers refused",
           "status": "PASS",
-          "ms": 7,
+          "ms": 6,
           "note": "derived event stored with publisher name"
         },
         {
@@ -697,25 +697,25 @@
         {
           "name": "offline catch-up: changes made while the engine was down arrive exactly once after restart",
           "status": "PASS",
-          "ms": 2734,
+          "ms": 3004,
           "note": "1 received, 1 updated, 0 deleted, no duplicates"
         }
       ],
       "quirks": [
-        "Push: idle, 206 ms to message.received",
-        "25 external flag changes delivered in 338 ms",
+        "Push: idle, 220 ms to message.received",
+        "25 external flag changes delivered in 334 ms",
         "Incremental sync: qresync; expunge detection: VANISHED",
         "Folder model: folders; roles: archive=Archive, trash=Deleted Items, drafts=Drafts, inbox=INBOX, spam=Junk Mail, sent=Sent Items",
         "Threads: none",
         "Sent copy filed by: client"
       ],
       "measurements": {
-        "push_ms": 206,
-        "external_flag_ms": 212,
-        "external_move_out_ms": 208,
-        "external_move_in_ms": 216,
-        "external_expunge_ms": 213,
-        "storm_ms": 338
+        "push_ms": 220,
+        "external_flag_ms": 210,
+        "external_move_out_ms": 205,
+        "external_move_in_ms": 204,
+        "external_expunge_ms": 206,
+        "storm_ms": 334
       },
       "extensions": [
         "IMAP4rev2",
@@ -808,175 +808,175 @@
         {
           "name": "arrival: exactly one message.received and one thread.updated, with trust",
           "status": "PASS",
-          "ms": 748,
-          "note": "219 ms, trust=suspicious"
+          "ms": 736,
+          "note": "209 ms, trust=suspicious"
         },
         {
           "name": "search: full-text finds body text from the sync-time snippet",
           "status": "PASS",
-          "ms": 1,
+          "ms": 2,
           "note": "1 hit(s)"
         },
         {
           "name": "body: fetched on demand from the server and parsed",
           "status": "PASS",
-          "ms": 18,
+          "ms": 45,
           "note": "61 chars"
         },
         {
           "name": "set_flags via the engine: one message.updated with before/after",
           "status": "PASS",
-          "ms": 319,
+          "ms": 327,
           "note": "seen false -> true"
         },
         {
           "name": "flag change from another client arrives as message.updated",
           "status": "PASS",
-          "ms": 2118,
-          "note": "1038 ms"
+          "ms": 2116,
+          "note": "1035 ms"
         },
         {
           "name": "move via the engine to archive, then undo",
           "status": "PASS",
-          "ms": 22,
+          "ms": 24,
           "note": "same message id throughout"
         },
         {
           "name": "set_folders: a message in two folders at once, then undo back to one",
           "status": "PASS",
-          "ms": 21,
+          "ms": 23,
           "note": "both folders (2), then back to inbox, one id throughout"
         },
         {
           "name": "tags: engine-owned tags set, searched, listed, scoped and undone",
           "status": "PASS",
-          "ms": 10,
+          "ms": 12,
           "note": "set, found by tag and by text+tag, listed, invalid name rejected, removed, undone"
         },
         {
           "name": "move from another client: one message.updated, no received, no deleted",
           "status": "PASS",
-          "ms": 1846,
-          "note": "845 ms out, 420 ms back in, id stable"
+          "ms": 1825,
+          "note": "826 ms out, 409 ms back in, id stable"
         },
         {
           "name": "expunge from another client: exactly one message.deleted",
           "status": "PASS",
-          "ms": 2485,
-          "note": "831 ms"
+          "ms": 2436,
+          "note": "837 ms"
         },
         {
           "name": "idempotency: same client_key returns the same action",
           "status": "PASS",
-          "ms": 46,
-          "note": "act_78ebf415a4a02466"
+          "ms": 40,
+          "note": "act_a44d1669825b8c43"
         },
         {
           "name": "propose -> approve: delete to trash only after approval, then undo",
           "status": "PASS",
-          "ms": 115,
+          "ms": 26,
           "note": "proposed, approved, trashed, reverted"
         },
         {
           "name": "permanent delete: exactly one message.deleted",
           "status": "PASS",
-          "ms": 474,
+          "ms": 447,
           "note": "deleted"
         },
         {
           "name": "reject: a rejected proposal never touches the server",
           "status": "PASS",
-          "ms": 6,
+          "ms": 4,
           "note": "rejected"
         },
         {
           "name": "create_draft: lands in Drafts as a draft, threaded with its parent, then undone",
           "status": "PASS",
-          "ms": 50,
+          "ms": 44,
           "note": "created in thread, then removed"
         },
         {
           "name": "attachments: listed on the message and downloadable byte for byte",
           "status": "PASS",
-          "ms": 985,
+          "ms": 1123,
           "note": "2 listed, csv and 1 KB binary identical, index 9 is 404"
         },
         {
           "name": "send: delivered to another mailbox, marked machine-sent, copy filed in Sent",
           "status": "PASS",
-          "ms": 142,
-          "note": "delivered in 79 ms, sent copy after 7 ms, filed by server"
+          "ms": 94,
+          "note": "delivered in 49 ms, sent copy after 2 ms, filed by server"
         },
         {
           "name": "schedule_timer: fires as timer.fired with the payload",
           "status": "PASS",
-          "ms": 3800,
-          "note": "fired after 3775 ms"
+          "ms": 3779,
+          "note": "fired after 3772 ms"
         },
         {
           "name": "flag storm: 25 flag changes from another client arrive as exactly 25 updates",
           "status": "PASS",
-          "ms": 3425,
-          "note": "983 ms for 25"
+          "ms": 3073,
+          "note": "986 ms for 25"
         },
         {
           "name": "tokens: scoped token sees only allowed types in allowed folders; propose_only writes queue; forbidden verbs 403",
           "status": "PASS",
-          "ms": 126,
+          "ms": 31,
           "note": "110 visible events"
         },
         {
           "name": "redaction: one-time codes and card numbers masked for the scoped token, raw for admin, snippet too",
           "status": "PASS",
-          "ms": 1153,
+          "ms": 1091,
           "note": "masked for agent, raw for admin"
         },
         {
           "name": "folder scope: a message moved out of the allowed folder disappears for the scoped token, and returns",
           "status": "PASS",
-          "ms": 50,
+          "ms": 31,
           "note": "404 while archived, 200 when back"
         },
         {
           "name": "publish: a plug-in token appends a derived event; core types reserved; non-publishers refused",
           "status": "PASS",
-          "ms": 45,
+          "ms": 10,
           "note": "derived event stored with publisher name"
         },
         {
           "name": "tokens: expired and deleted tokens are unauthorized",
           "status": "PASS",
-          "ms": 29,
+          "ms": 8,
           "note": "401 for both"
         },
         {
           "name": "cursor log: strictly increasing, no gaps",
           "status": "PASS",
-          "ms": 38,
+          "ms": 16,
           "note": "169 events contiguous"
         },
         {
           "name": "offline catch-up: changes made while the engine was down arrive exactly once after restart",
           "status": "PASS",
-          "ms": 3091,
+          "ms": 3006,
           "note": "1 received, 1 updated, 0 deleted, no duplicates"
         }
       ],
       "quirks": [
-        "Push: jmap, 219 ms to message.received",
-        "25 external flag changes delivered in 983 ms",
+        "Push: jmap, 209 ms to message.received",
+        "25 external flag changes delivered in 986 ms",
         "Incremental sync: delta; expunge detection: Email/changes",
         "Folder model: labels; roles: inbox=Inbox, trash=Deleted Items, spam=Junk Mail, drafts=Drafts, sent=Sent Items, sent=Sent, trash=Trash, archive=Archive",
         "Threads: native",
         "Sent copy filed by: server"
       ],
       "measurements": {
-        "push_ms": 219,
-        "external_flag_ms": 1038,
-        "external_move_out_ms": 845,
-        "external_move_in_ms": 420,
-        "external_expunge_ms": 831,
-        "storm_ms": 983
+        "push_ms": 209,
+        "external_flag_ms": 1035,
+        "external_move_out_ms": 826,
+        "external_move_in_ms": 409,
+        "external_expunge_ms": 837,
+        "storm_ms": 986
       },
       "extensions": [
         "IMAP4rev2",
@@ -1077,97 +1077,97 @@
         {
           "name": "arrival: exactly one message.received and one thread.updated, with trust",
           "status": "PASS",
-          "ms": 943,
-          "note": "418 ms, trust=suspicious"
+          "ms": 722,
+          "note": "210 ms, trust=suspicious"
         },
         {
           "name": "search: full-text finds body text from the sync-time snippet",
           "status": "PASS",
-          "ms": 14,
+          "ms": 3,
           "note": "1 hit(s)"
         },
         {
           "name": "body: fetched on demand from the server and parsed",
           "status": "PASS",
-          "ms": 84,
+          "ms": 47,
           "note": "61 chars"
         },
         {
           "name": "set_flags via the engine: one message.updated with before/after",
           "status": "PASS",
-          "ms": 375,
+          "ms": 326,
           "note": "seen false -> true"
         },
         {
           "name": "flag change from another client arrives as message.updated",
           "status": "PASS",
-          "ms": 2889,
-          "note": "874 ms"
+          "ms": 3131,
+          "note": "1249 ms"
         },
         {
           "name": "move via the engine to archive, then undo",
           "status": "PASS",
-          "ms": 93,
+          "ms": 17,
           "note": "same message id throughout"
         },
         {
           "name": "set_folders: a message in two folders at once, then undo back to one",
           "status": "PASS",
-          "ms": 51,
+          "ms": 20,
           "note": "both folders (2), then back to inbox, one id throughout"
         },
         {
           "name": "tags: engine-owned tags set, searched, listed, scoped and undone",
           "status": "PASS",
-          "ms": 39,
+          "ms": 24,
           "note": "set, found by tag and by text+tag, listed, invalid name rejected, removed, undone"
         },
         {
           "name": "move from another client: one message.updated, no received, no deleted",
           "status": "PASS",
-          "ms": 3780,
-          "note": "1933 ms out, 1298 ms back in, id stable"
+          "ms": 4060,
+          "note": "2090 ms out, 1453 ms back in, id stable"
         },
         {
           "name": "expunge from another client: exactly one message.deleted",
           "status": "PASS",
-          "ms": 4586,
-          "note": "1928 ms"
+          "ms": 4451,
+          "note": "1860 ms"
         },
         {
           "name": "idempotency: same client_key returns the same action",
           "status": "PASS",
-          "ms": 19,
-          "note": "act_f644fba092f67f63"
+          "ms": 12,
+          "note": "act_8b22195cd4547937"
         },
         {
           "name": "propose -> approve: delete to trash only after approval, then undo",
           "status": "PASS",
-          "ms": 37,
+          "ms": 25,
           "note": "proposed, approved, trashed, reverted"
         },
         {
           "name": "permanent delete: exactly one message.deleted",
           "status": "PASS",
-          "ms": 1498,
+          "ms": 1492,
           "note": "deleted"
         },
         {
           "name": "reject: a rejected proposal never touches the server",
           "status": "PASS",
-          "ms": 21,
+          "ms": 5,
           "note": "rejected"
         },
         {
           "name": "create_draft: lands in Drafts as a draft, threaded with its parent, then undone",
           "status": "PASS",
-          "ms": 131,
+          "ms": 30,
           "note": "created in thread, then removed"
         },
         {
           "name": "attachments: listed on the message and downloadable byte for byte",
           "status": "PASS",
-          "ms": 1767,
+          "ms": 2093,
           "note": "2 listed, csv and 1 KB binary identical, index 9 is 404"
         },
         {
@@ -1179,73 +1179,73 @@
         {
           "name": "schedule_timer: fires as timer.fired with the payload",
           "status": "PASS",
-          "ms": 6780,
-          "note": "fired after 6764 ms"
+          "ms": 6675,
+          "note": "fired after 6669 ms"
         },
         {
           "name": "flag storm: 25 flag changes from another client arrive as exactly 25 updates",
           "status": "PASS",
-          "ms": 4335,
-          "note": "1910 ms for 25"
+          "ms": 4432,
+          "note": "2151 ms for 25"
         },
         {
           "name": "tokens: scoped token sees only allowed types in allowed folders; propose_only writes queue; forbidden verbs 403",
           "status": "PASS",
-          "ms": 124,
+          "ms": 23,
           "note": "107 visible events"
         },
         {
           "name": "redaction: one-time codes and card numbers masked for the scoped token, raw for admin, snippet too",
           "status": "PASS",
-          "ms": 904,
+          "ms": 856,
           "note": "masked for agent, raw for admin"
         },
         {
           "name": "folder scope: a message moved out of the allowed folder disappears for the scoped token, and returns",
           "status": "PASS",
-          "ms": 37,
+          "ms": 12,
           "note": "404 while archived, 200 when back"
         },
         {
           "name": "publish: a plug-in token appends a derived event; core types reserved; non-publishers refused",
           "status": "PASS",
-          "ms": 9,
+          "ms": 6,
           "note": "derived event stored with publisher name"
         },
         {
           "name": "tokens: expired and deleted tokens are unauthorized",
           "status": "PASS",
-          "ms": 11,
+          "ms": 4,
           "note": "401 for both"
         },
         {
           "name": "cursor log: strictly increasing, no gaps",
           "status": "PASS",
-          "ms": 13,
+          "ms": 2,
           "note": "164 events contiguous"
         },
         {
           "name": "offline catch-up: changes made while the engine was down arrive exactly once after restart",
           "status": "PASS",
-          "ms": 2772,
+          "ms": 2896,
           "note": "1 received, 1 updated, 0 deleted, no duplicates"
         }
       ],
       "quirks": [
-        "Push: none, 418 ms to message.received",
-        "25 external flag changes delivered in 1910 ms",
+        "Push: none, 210 ms to message.received",
+        "25 external flag changes delivered in 2151 ms",
         "Incremental sync: history; expunge detection: UID set comparison",
         "Folder model: labels; roles: archive=Archive, drafts=DRAFT, inbox=INBOX, sent=SENT, spam=SPAM, trash=TRASH",
         "Threads: native",
         "Sent copy filed by: server"
       ],
       "measurements": {
-        "push_ms": 418,
-        "external_flag_ms": 874,
-        "external_move_out_ms": 1933,
-        "external_move_in_ms": 1298,
-        "external_expunge_ms": 1928,
-        "storm_ms": 1910
+        "push_ms": 210,
+        "external_flag_ms": 1249,
+        "external_move_out_ms": 2090,
+        "external_move_in_ms": 1453,
+        "external_expunge_ms": 1860,
+        "storm_ms": 2151
       },
       "extensions": [],
       "capabilities": {
@@ -1305,97 +1305,97 @@
         {
           "name": "arrival: exactly one message.received and one thread.updated, with trust",
           "status": "PASS",
-          "ms": 944,
-          "note": "425 ms, trust=suspicious"
+          "ms": 937,
+          "note": "415 ms, trust=suspicious"
         },
         {
           "name": "search: full-text finds body text from the sync-time snippet",
           "status": "PASS",
-          "ms": 6,
+          "ms": 2,
           "note": "1 hit(s)"
         },
         {
           "name": "body: fetched on demand from the server and parsed",
           "status": "PASS",
-          "ms": 43,
+          "ms": 33,
           "note": "61 chars"
         },
         {
           "name": "set_flags via the engine: one message.updated with before/after",
           "status": "PASS",
-          "ms": 329,
+          "ms": 313,
           "note": "seen false -> true"
         },
         {
           "name": "flag change from another client arrives as message.updated",
           "status": "PASS",
-          "ms": 2955,
-          "note": "1053 ms"
+          "ms": 3097,
+          "note": "1032 ms"
         },
         {
           "name": "move via the engine to archive, then undo",
           "status": "PASS",
-          "ms": 40,
+          "ms": 13,
           "note": "same message id throughout"
         },
         {
           "name": "set_folders: a message in two folders at once, then undo back to one",
           "status": "PASS",
-          "ms": 50,
+          "ms": 17,
           "note": "both folders (2), then back to inbox, one id throughout"
         },
         {
           "name": "tags: engine-owned tags set, searched, listed, scoped and undone",
           "status": "PASS",
-          "ms": 47,
+          "ms": 13,
           "note": "set, found by tag and by text+tag, listed, invalid name rejected, removed, undone"
         },
         {
           "name": "move from another client: one message.updated, no received, no deleted",
           "status": "PASS",
-          "ms": 3902,
-          "note": "1911 ms out, 1470 ms back in, id stable"
+          "ms": 3831,
+          "note": "1874 ms out, 1447 ms back in, id stable"
         },
         {
           "name": "expunge from another client: exactly one message.deleted",
           "status": "PASS",
-          "ms": 4484,
-          "note": "1895 ms"
+          "ms": 4659,
+          "note": "2070 ms"
         },
         {
           "name": "idempotency: same client_key returns the same action",
           "status": "PASS",
-          "ms": 50,
-          "note": "act_f1b9fc087b746ab1"
+          "ms": 6,
+          "note": "act_825eb16310853b72"
         },
         {
           "name": "propose -> approve: delete to trash only after approval, then undo",
           "status": "PASS",
-          "ms": 65,
+          "ms": 12,
           "note": "proposed, approved, trashed, reverted"
         },
         {
           "name": "permanent delete: exactly one message.deleted",
           "status": "PASS",
-          "ms": 1573,
+          "ms": 1478,
           "note": "deleted"
         },
         {
           "name": "reject: a rejected proposal never touches the server",
           "status": "PASS",
-          "ms": 11,
+          "ms": 2,
           "note": "rejected"
         },
         {
           "name": "create_draft: lands in Drafts as a draft, threaded with its parent, then undone",
           "status": "PASS",
-          "ms": 60,
+          "ms": 22,
           "note": "created in thread, then removed"
         },
         {
           "name": "attachments: listed on the message and downloadable byte for byte",
           "status": "PASS",
-          "ms": 2046,
+          "ms": 1906,
           "note": "2 listed, csv and 1 KB binary identical, index 9 is 404"
         },
         {
@@ -1407,73 +1407,73 @@
         {
           "name": "schedule_timer: fires as timer.fired with the payload",
           "status": "PASS",
-          "ms": 6660,
-          "note": "fired after 6646 ms"
+          "ms": 6816,
+          "note": "fired after 6813 ms"
         },
         {
           "name": "flag storm: 25 flag changes from another client arrive as exactly 25 updates",
           "status": "PASS",
-          "ms": 4308,
-          "note": "2162 ms for 25"
+          "ms": 4447,
+          "note": "2182 ms for 25"
         },
         {
           "name": "tokens: scoped token sees only allowed types in allowed folders; propose_only writes queue; forbidden verbs 403",
           "status": "PASS",
-          "ms": 91,
+          "ms": 11,
           "note": "108 visible events"
         },
         {
           "name": "redaction: one-time codes and card numbers masked for the scoped token, raw for admin, snippet too",
           "status": "PASS",
-          "ms": 678,
+          "ms": 859,
           "note": "masked for agent, raw for admin"
         },
         {
           "name": "folder scope: a message moved out of the allowed folder disappears for the scoped token, and returns",
           "status": "PASS",
-          "ms": 26,
+          "ms": 14,
           "note": "404 while archived, 200 when back"
         },
         {
           "name": "publish: a plug-in token appends a derived event; core types reserved; non-publishers refused",
           "status": "PASS",
-          "ms": 12,
+          "ms": 7,
           "note": "derived event stored with publisher name"
         },
         {
           "name": "tokens: expired and deleted tokens are unauthorized",
           "status": "PASS",
-          "ms": 10,
+          "ms": 5,
           "note": "401 for both"
         },
         {
           "name": "cursor log: strictly increasing, no gaps",
           "status": "PASS",
-          "ms": 2,
+          "ms": 14,
           "note": "165 events contiguous"
         },
         {
           "name": "offline catch-up: changes made while the engine was down arrive exactly once after restart",
           "status": "PASS",
-          "ms": 3063,
+          "ms": 2617,
           "note": "1 received, 1 updated, 0 deleted, no duplicates"
         }
       ],
       "quirks": [
-        "Push: none, 425 ms to message.received",
-        "25 external flag changes delivered in 2162 ms",
+        "Push: none, 415 ms to message.received",
+        "25 external flag changes delivered in 2182 ms",
         "Incremental sync: delta; expunge detection: Email/changes",
         "Folder model: folders; roles: inbox=Inbox, sent=Sent Items, drafts=Drafts, trash=Deleted Items, spam=Junk Email, archive=Archive",
         "Threads: hint",
         "Sent copy filed by: server"
       ],
       "measurements": {
-        "push_ms": 425,
-        "external_flag_ms": 1053,
-        "external_move_out_ms": 1911,
-        "external_move_in_ms": 1470,
-        "external_expunge_ms": 1895,
-        "storm_ms": 2162
+        "push_ms": 415,
+        "external_flag_ms": 1032,
+        "external_move_out_ms": 1874,
+        "external_move_in_ms": 1447,
+        "external_expunge_ms": 2070,
+        "storm_ms": 2182
       },
       "extensions": [],
       "capabilities": {
@@ -1523,25 +1523,25 @@
         {
           "name": "arrival: exactly one message.received and one thread.updated, with trust",
           "status": "PASS",
-          "ms": 888,
-          "note": "211 ms, trust=unverified"
+          "ms": 835,
+          "note": "205 ms, trust=unverified"
         },
         {
           "name": "search: full-text finds body text from the sync-time snippet",
           "status": "PASS",
-          "ms": 6,
+          "ms": 3,
           "note": "1 hit(s)"
         },
         {
           "name": "body: fetched on demand from the server and parsed",
           "status": "PASS",
-          "ms": 26,
+          "ms": 7,
           "note": "62 chars"
         },
         {
           "name": "set_flags via the engine: one message.updated with before/after",
           "status": "PASS",
-          "ms": 333,
+          "ms": 318,
           "note": "seen false -> true"
         },
         {
@@ -1565,7 +1565,7 @@
         {
           "name": "tags: engine-owned tags set, searched, listed, scoped and undone",
           "status": "PASS",
-          "ms": 30,
+          "ms": 17,
           "note": "set, found by tag and by text+tag, listed, invalid name rejected, removed, undone"
         },
         {
@@ -1583,8 +1583,8 @@
         {
           "name": "idempotency: same client_key returns the same action",
           "status": "PASS",
-          "ms": 10,
-          "note": "act_aedab35be0557abd"
+          "ms": 4,
+          "note": "act_f938342ca7154e9c"
         },
         {
           "name": "propose -> approve: delete to trash only after approval, then undo",
@@ -1595,7 +1595,7 @@
         {
           "name": "permanent delete: exactly one message.deleted",
           "status": "PASS",
-          "ms": 397,
+          "ms": 344,
           "note": "deleted"
         },
         {
@@ -1613,7 +1613,7 @@
         {
           "name": "attachments: listed on the message and downloadable byte for byte",
           "status": "PASS",
-          "ms": 350,
+          "ms": 345,
           "note": "2 listed, csv and 1 KB binary identical, index 9 is 404"
         },
         {
@@ -1625,8 +1625,8 @@
         {
           "name": "schedule_timer: fires as timer.fired with the payload",
           "status": "PASS",
-          "ms": 6131,
-          "note": "fired after 6126 ms"
+          "ms": 6273,
+          "note": "fired after 6268 ms"
         },
         {
           "name": "flag storm: 25 flag changes from another client arrive as exactly 25 updates",
@@ -1637,13 +1637,13 @@
         {
           "name": "tokens: scoped token sees only allowed types in allowed folders; propose_only writes queue; forbidden verbs 403",
           "status": "PASS",
-          "ms": 11,
+          "ms": 18,
           "note": "29 visible events"
         },
         {
           "name": "redaction: one-time codes and card numbers masked for the scoped token, raw for admin, snippet too",
           "status": "PASS",
-          "ms": 346,
+          "ms": 330,
           "note": "masked for agent, raw for admin"
         },
         {
@@ -1655,24 +1655,24 @@
         {
           "name": "publish: a plug-in token appends a derived event; core types reserved; non-publishers refused",
           "status": "PASS",
-          "ms": 6,
+          "ms": 12,
           "note": "derived event stored with publisher name"
         },
         {
           "name": "tokens: expired and deleted tokens are unauthorized",
           "status": "PASS",
-          "ms": 3,
+          "ms": 10,
           "note": "401 for both"
         },
         {
           "name": "cursor log: strictly increasing, no gaps",
           "status": "PASS",
-          "ms": 1,
+          "ms": 3,
           "note": "44 events contiguous"
         }
       ],
       "quirks": [
-        "Push: smtp, 211 ms to message.received",
+        "Push: smtp, 205 ms to message.received",
         "Incremental sync: none; expunge detection: n/a",
         "Folder model: folders; roles: inbox=Inbox",
         "No archive folder by default",
@@ -1680,7 +1680,7 @@
         "Sent copy filed by: client"
       ],
       "measurements": {
-        "push_ms": 211
+        "push_ms": 205
       },
       "capabilities": {
         "folders": "folders",
